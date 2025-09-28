@@ -16,7 +16,7 @@ public class Client {
 
     public static void main(String[] args) throws Exception {
         String host = "localhost";
-        int port = 8080;
+        int port = 8081;
 
         EventLoopGroup group = new NioEventLoopGroup();
         try {

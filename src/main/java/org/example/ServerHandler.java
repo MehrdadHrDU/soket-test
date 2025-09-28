@@ -12,10 +12,10 @@ import java.util.Map;
 @Component
 public class ServerHandler extends SimpleChannelInboundHandler<String> {
 
-    private final RedisStreamService redisStreamService;
+    private final Producer rabbitProducer;
 
-    public ServerHandler(RedisStreamService redisStreamService) {
-        this.redisStreamService = redisStreamService;
+    public ServerHandler(Producer rabbitProducer) {
+        this.rabbitProducer = rabbitProducer;
     }
 
     @Override
@@ -24,16 +24,18 @@ public class ServerHandler extends SimpleChannelInboundHandler<String> {
         try {
             ParsedMessage parsedMessage = parseAndLog(msg);
 
-            redisStreamService.pushMessage(parsedMessage.getTag(), parsedMessage.getParams());
+            rabbitProducer.send(parsedMessage);
 
             switch (parsedMessage.getTag()) {
                 case "GET_DATE":
                     ParsedMessage response = new ParsedMessage();
                     response.setTag("SET_DATE");
                     response.setDate(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+
                     Map<String,String> map = new HashMap<>();
                     map.put("date", new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()));
                     response.setParams(map);
+
                     ctx.writeAndFlush(buildMessage(response));
                     break;
 
